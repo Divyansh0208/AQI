@@ -1,6 +1,7 @@
 import { supabase } from "./supabase";
 
-const BASE = import.meta.env.VITE_API_URL || "http://localhost:8000";
+const RAW_BASE = import.meta.env.VITE_API_URL || "";
+const BASE = /^https?:\/\/(localhost|127\.0\.0\.1):8000\/?$/i.test(RAW_BASE) ? "" : RAW_BASE;
 
 export async function api(path, { method = "GET", body } = {}) {
   const { data } = await supabase.auth.getSession();

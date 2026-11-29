@@ -1,4 +1,5 @@
-export const API = import.meta.env.VITE_API_URL || "http://localhost:8000";
+const RAW_API = import.meta.env.VITE_API_URL || "";
+export const API = /^https?:\/\/(localhost|127\.0\.0\.1):8000\/?$/i.test(RAW_API) ? "" : RAW_API;
 
 const C = (name, lat, lon) => ({ name, lat, lon });
 // Coordinates only. Every AQI value is fetched live from Open-Meteo via the backend.
