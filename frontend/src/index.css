@@ -1,3 +1,8 @@
+/* Hallmark · shape: app screen · genre: modern-minimal · theme: project (Monsoon, locked)
+ * paper: oklch(97% 0.005 180) · accent: oklch(82% 0.17 80) · display: Fraunces · body: Inter
+ * nav: top bar, two tabs · signature: today's plan as a checkable ledger that feeds the streak · states: loading, empty, error, full
+ * axes: light/roman-serif/warm · posture: tool · contrast: pass · v2.0.0 */
+/* Hallmark · pre-emit critique: P4 H4 E4 S4 R4 V4 · weakest: V, marigold is reserved for the primary action and the done state only */
 @import "tailwindcss";
 @import "@fontsource-variable/fraunces";
 @import "@fontsource-variable/fraunces/wght-italic.css";
@@ -17,9 +22,11 @@
 
 html { background: var(--color-canvas); color: var(--color-forest); }
 body { font-family: var(--font-sans); -webkit-font-smoothing: antialiased; margin: 0; }
-.eyebrow { font-size: .7rem; letter-spacing: .22em; text-transform: uppercase; font-weight: 500; }
-:focus-visible { outline: 2px solid var(--color-coral); outline-offset: 3px; }
+.eyebrow { font-size: .8125rem; font-weight: 500; letter-spacing: 0; text-transform: none; }
+:focus-visible { outline: 2px solid var(--color-forest); outline-offset: 3px; }
 @media (prefers-reduced-motion: reduce) { * { animation: none !important; transition: none !important; scroll-behavior: auto !important; } }
 
 html.lenis, html.lenis body { height: auto; }
 .lenis.lenis-smooth iframe { pointer-events: none; }
+
+button:active:not(:disabled), a:active { opacity: 0.85; }

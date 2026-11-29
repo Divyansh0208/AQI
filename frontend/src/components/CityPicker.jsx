@@ -10,43 +10,118 @@ export default function CityPicker({ city, mine, country, onCountry, onSelect, o
   async function search(e) {
     e.preventDefault();
     if (q.trim().length < 2) return;
-    setBusy(true); setNote("");
+    setBusy(true);
+    setNote("");
     try {
-      const r = await fetch(`${API}/api/air/geocode?q=${encodeURIComponent(q.trim())}&country=${country.code}`);
+      const r = await fetch(
+        `${API}/api/air/geocode?q=${encodeURIComponent(q.trim())}&country=${country.code}`
+      );
       const data = r.ok ? await r.json() : [];
-      setRes(data); if (!data.length) setNote(`No match in ${country.name}`);
-    } catch { setRes([]); setNote("Search unavailable"); }
+      setRes(data);
+      if (!data.length) setNote(`No match in ${country.name}`);
+    } catch {
+      setRes([]);
+      setNote("Search unavailable");
+    }
     setBusy(false);
   }
-  const pick = (c) => { onSelect(c); setRes([]); setQ(""); setNote(""); };
-  const chip = (on) => `shrink-0 rounded-full border px-3 py-1.5 transition ${on ? "border-coral bg-coral text-forest" : "border-current/30 hover:border-current"}`;
+
+  const pick = (c) => {
+    onSelect(c);
+    setRes([]);
+    setQ("");
+    setNote("");
+  };
+
+  const chip = (on) =>
+    `shrink-0 whitespace-nowrap rounded-lg border px-3 py-1.5 text-xs font-medium transition-colors ${
+      on
+        ? "border-coral bg-coral text-forest"
+        : "border-canvas/20 bg-canvas/[0.06] text-canvas/90 hover:border-canvas/50 hover:bg-canvas/15"
+    }`;
 
   return (
-    <div className="pointer-events-auto relative w-full max-w-[min(92vw,46rem)] text-[0.6875rem]">
+    <div className="relative w-full text-xs text-canvas">
       {res.length > 0 && (
-        <ul className="absolute bottom-full mb-2 w-80 max-w-full overflow-hidden rounded-xl bg-forest text-canvas shadow-xl ring-1 ring-canvas/20">
+        <ul className="absolute bottom-full left-0 z-30 mb-2 w-80 max-w-full overflow-hidden rounded-xl border border-canvas/20 bg-[#0A252E] text-canvas shadow-xl">
           {res.map((r) => (
             <li key={`${r.lat}${r.lon}`}>
-              <button onClick={() => pick({ name: r.name, lat: r.lat, lon: r.lon })} className="block w-full px-4 py-2.5 text-left hover:bg-canvas/10">
-                {r.name}<span className="text-canvas/60"> · {[r.admin1, r.country].filter(Boolean).join(", ")}</span>
+              <button
+                type="button"
+                onClick={() => pick({ name: r.name, lat: r.lat, lon: r.lon })}
+                className="block w-full px-4 py-2.5 text-left hover:bg-canvas/10"
+              >
+                {r.name}
+                <span className="text-canvas/60">
+                  {" "}
+                  · {[r.admin1, r.country].filter(Boolean).join(", ")}
+                </span>
               </button>
             </li>
           ))}
         </ul>
       )}
-      <form onSubmit={search} className="mb-2 flex gap-2">
-        <select value={country.code} onChange={(e) => onCountry(COUNTRIES.find((c) => c.code === e.target.value))} aria-label="Country"
-          className="rounded-full border border-current/30 bg-transparent px-3 py-1.5 outline-none [&>option]:bg-forest [&>option]:text-canvas">
-          {COUNTRIES.map((c) => <option key={c.code} value={c.code}>{c.name}</option>)}
+
+      <form onSubmit={search} className="mb-2.5 flex flex-wrap gap-2 sm:flex-nowrap">
+        <select
+          value={country.code}
+          onChange={(e) => {
+            const next = COUNTRIES.find((c) => c.code === e.target.value);
+            if (next) {
+              onCountry(next);
+              if (next.cities?.[0]) onSelect(next.cities[0]);
+            }
+          }}
+          aria-label="Country"
+          className="rounded-lg border border-canvas/25 bg-[#0D323E] px-3 py-2 text-xs text-canvas outline-none focus:border-coral [&>option]:bg-[#0A252E] [&>option]:text-canvas"
+        >
+          {COUNTRIES.map((c) => (
+            <option key={c.code} value={c.code}>
+              {c.name}
+            </option>
+          ))}
         </select>
-        <input value={q} onChange={(e) => setQ(e.target.value)} placeholder={`Search a city in ${country.name}`} aria-label="Search a city"
-          className="min-w-0 flex-1 rounded-full border border-current/30 bg-transparent px-4 py-1.5 outline-none placeholder:text-current/50 focus:border-current" />
-        <button className={chip(false)}>{busy ? "…" : "Go"}</button>
+
+        <input
+          value={q}
+          onChange={(e) => setQ(e.target.value)}
+          placeholder={`Search a city in ${country.name}`}
+          aria-label="Search a city"
+          className="min-w-0 flex-1 rounded-lg border border-canvas/25 bg-[#0D323E]/90 px-3.5 py-2 text-xs text-canvas outline-none placeholder:text-canvas/55 focus:border-coral"
+        />
+
+        <button
+          type="submit"
+          className="shrink-0 whitespace-nowrap rounded-lg bg-coral px-4 py-2 text-xs font-medium text-forest transition-colors hover:bg-coral/90"
+        >
+          {busy ? "Searching…" : "Search"}
+        </button>
       </form>
-      {note && <p className="mb-2 opacity-70" role="status">{note}</p>}
-      <div className="flex gap-2 overflow-x-auto pb-1 [scrollbar-width:none]">
-        <button onClick={mine ? () => onSelect(mine) : onLocate} className={chip(!!mine && city === mine)}>◎ My location</button>
-        {country.cities.map((c) => <button key={c.name} onClick={() => pick(c)} className={chip(city?.name === c.name)}>{c.name}</button>)}
+
+      {note && (
+        <p className="mb-2 text-xs text-coral" role="status">
+          {note}
+        </p>
+      )}
+
+      <div className="flex gap-1.5 overflow-x-auto pb-0.5 [scrollbar-width:none]">
+        <button
+          type="button"
+          onClick={mine ? () => onSelect(mine) : onLocate}
+          className={chip(Boolean(mine && city === mine))}
+        >
+          My location
+        </button>
+        {country.cities.slice(0, 12).map((c) => (
+          <button
+            key={c.name}
+            type="button"
+            onClick={() => pick(c)}
+            className={chip(city?.name === c.name)}
+          >
+            {c.name}
+          </button>
+        ))}
       </div>
     </div>
   );

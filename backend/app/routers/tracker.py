@@ -49,3 +49,14 @@ def summary(today: date | None = None, u: AuthedUser = Depends(current_user)):
                          for i in range(29, -1, -1)],
         "note": "Impact figures are model estimates, not measurements.",
     }
+
+
+@router.get("/history")
+def history(days: int = 60, u: AuthedUser = Depends(current_user)):
+    since = (_server_today() - timedelta(days=min(max(days, 1), 365))).isoformat()
+    return (
+        u.db.table("tracker_logs")
+        .select("id,log_date,action_label,category,est_pm25_avoided,est_co2_kg_saved")
+        .eq("user_id", u.id).gte("log_date", since)
+        .order("log_date", desc=True).limit(500).execute().data
+    )
