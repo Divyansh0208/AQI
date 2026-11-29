@@ -1,5 +1,0 @@
-{
-  "name": "Urban Air Quality Assistant",
-  "description": "Live urban air quality tracker and household recommendations powered by Open-Meteo.",
-  "requestFramePermissions": ["geolocation"]
-}

@@ -5,9 +5,9 @@
   "type": "module",
   "scripts": {
     "dev": "vite frontend",
+    "build": "vite build frontend",
     "dev:node": "npm run build:frontend && node --env-file=.env server.js",
     "build:frontend": "vite build frontend",
-    "build": "npm run build:frontend",
     "start": "node server.js",
     "lint": "node --check server.js && vite build frontend"
   },
