@@ -1,0 +1,7 @@
+# Lints for real errors only (syntax, undefined names, unused imports/vars).
+# Style rules are off so existing code is left untouched.
+line-length = 120
+target-version = "py311"
+
+[lint]
+select = ["E9", "F"]
